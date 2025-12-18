@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary">
+                <i class="fas fa-comments me-2"></i>
+                Анализ токсичности текста
+            </h2>
+            <p class="text-muted">
+                Введите текст для анализа на предмет токсичности, оскорблений, угроз и дискриминации
+            </p>
+        </div>
+
+        <div class="row">
+            <!-- Chat Input Section -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-keyboard me-2"></i>
+                            Ввод текста
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="textAnalysisForm">
+                            <div class="mb-3">
+                                <label for="textInput" class="form-label">Текст для анализа:</label>
+                                <textarea 
+                                    class="form-control" 
+                                    id="textInput" 
+                                    rows="8" 
+                                    placeholder="Введите текст для анализа токсичности..."
+                                    required
+                                ></textarea>
+                                <div class="form-text">
+                                    <span id="charCount">0</span> символов
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="analysisLevel" class="form-label">Уровень анализа:</label>
+                                <select class="form-select" id="analysisLevel">
+                                    <option value="standard">Стандартный</option>
+                                    <option value="detailed">Детальный</option>
+                                    <option value="comprehensive">Комплексный</option>
+                                </select>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg" id="analyzeBtn">
+                                    <i class="fas fa-search me-2"></i>
+                                    Анализировать текст
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Quick Examples -->
+                        <div class="mt-4">
+                            <h6 class="text-muted">Примеры для тестирования:</h6>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-secondary btn-sm example-btn" 
+                                        data-text="Привет! Как дела? Хорошего дня!">
+                                    Позитивный текст
+                                </button>
+                                <button class="btn btn-outline-warning btn-sm example-btn" 
+                                        data-text="Ты совсем дурак, что ли? Надоел уже!">
+                                    Умеренно токсичный
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm example-btn" 
+                                        data-text="Я тебя убью, мразь! Ты полное ничтожество!">
+                                    Высокая токсичность
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Результаты анализа
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="analysisResults" class="text-center text-muted">
+                            <i class="fas fa-info-circle fa-3x mb-3"></i>
+                            <p>Введите текст и нажмите "Анализировать" для получения результатов</p>
+                        </div>
+                        
+                        <div id="loadingSpinner" class="text-center d-none">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Анализ...</span>
+                            </div>
+                            <p class="mt-2">Анализируем текст с помощью локальных LLM...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis History -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>
+                            История анализа
+                            <button class="btn btn-sm btn-outline-light float-end" id="clearHistoryBtn">
+                                <i class="fas fa-trash me-1"></i>Очистить
+                            </button>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="analysisHistory">
+                            <p class="text-muted text-center">История анализа пуста</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Result Templates -->
+<template id="resultTemplate">
+    <div class="analysis-result">
+        <!-- Overall Score -->
+        <div class="mb-4">
+            <h6>Общая оценка токсичности:</h6>
+            <div class="progress mb-2" style="height: 25px;">
+                <div class="progress-bar" role="progressbar" style="width: 0%">
+                    <span class="progress-text">0%</span>
+                </div>
+            </div>
+            <div class="row text-center">
+                <div class="col">
+                    <span class="badge fs-6" id="dangerBadge">Безопасно</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Scores -->
+        <div class="mb-4" id="categoryScores" style="display: none;">
+            <h6>Оценки по категориям:</h6>
+            <div class="category-scores"></div>
+        </div>
+
+        <!-- Detected Issues -->
+        <div class="mb-4" id="detectedIssues" style="display: none;">
+            <h6>Обнаруженные проблемы:</h6>
+            <div class="detected-issues"></div>
+        </div>
+
+        <!-- LLM Explanation -->
+        <div class="mb-3" id="llmExplanation" style="display: none;">
+            <h6>Объяснение:</h6>
+            <div class="alert alert-info explanation-text"></div>
+        </div>
+
+        <!-- Analysis Method -->
+        <div class="mb-2">
+            <small class="text-muted">
+                <i class="fas fa-cog me-1"></i>
+                Метод анализа: <span id="analysisMethod">-</span>
+            </small>
+        </div>
+
+        <!-- Timestamp -->
+        <div class="mb-2">
+            <small class="text-muted">
+                <i class="fas fa-clock me-1"></i>
+                Время анализа: <span id="analysisTime">-</span>
+            </small>
+        </div>
+    </div>
+</template>
+
+<template id="historyItemTemplate">
+    <div class="history-item border-bottom pb-3 mb-3">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="text-truncate mb-1">
+                    <strong>Текст:</strong> <span class="history-text"></span>
+                </div>
+                <small class="text-muted history-time"></small>
+            </div>
+            <div class="col-md-4 text-end">
+                <span class="badge history-badge"></span>
+                <div class="mt-1">
+                    <small class="text-muted">
+                        Токсичность: <span class="history-score"></span>%
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/text-analysis.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary">
+                <i class="fas fa-video me-2"></i>
+                Анализ видео на агрессивное поведение
+            </h2>
+            <p class="text-muted">
+                Загрузите видео для анализа на предмет драк, буллинга, агрессии и насилия
+            </p>
+        </div>
+
+        <div class="row">
+            <!-- Upload Section -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-upload me-2"></i>
+                            Загрузка видео
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="videoAnalysisForm" enctype="multipart/form-data">
+                            <!-- Upload Area -->
+                            <div class="upload-area mb-4" id="uploadArea">
+                                <div class="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <h5>Перетащите видео сюда</h5>
+                                <p class="text-muted mb-3">или нажмите для выбора файла</p>
+                                <input type="file" id="videoInput" accept="video/*" class="d-none">
+                                <button type="button" class="btn btn-outline-primary" id="selectFileBtn">
+                                    <i class="fas fa-folder-open me-2"></i>
+                                    Выбрать файл
+                                </button>
+                            </div>
+
+                            <!-- File Info -->
+                            <div id="fileInfo" class="d-none mb-4">
+                                <div class="alert alert-info">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-file-video me-2"></i>
+                                            <strong id="fileName">-</strong>
+                                            <br>
+                                            <small class="text-muted">
+                                                Размер: <span id="fileSize">-</span> | 
+                                                Тип: <span id="fileType">-</span>
+                                            </small>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" id="removeFileBtn">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Analysis Options -->
+                            <div class="mb-4">
+                                <h6>Параметры анализа:</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label for="analysisDepth" class="form-label">Глубина анализа:</label>
+                                        <select class="form-select" id="analysisDepth">
+                                            <option value="standard">Стандартный</option>
+                                            <option value="detailed">Детальный</option>
+                                            <option value="comprehensive">Комплексный</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="frameRate" class="form-label">Частота анализа:</label>
+                                        <select class="form-select" id="frameRate">
+                                            <option value="1">Каждый кадр</option>
+                                            <option value="5" selected>Каждый 5-й кадр</option>
+                                            <option value="10">Каждый 10-й кадр</option>
+                                            <option value="30">Каждую секунду</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-danger btn-lg" id="analyzeVideoBtn" disabled>
+                                    <i class="fas fa-play me-2"></i>
+                                    Анализировать видео
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Supported Formats -->
+                        <div class="mt-4">
+                            <h6 class="text-muted">Поддерживаемые форматы:</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-secondary">MP4</span>
+                                <span class="badge bg-secondary">AVI</span>
+                                <span class="badge bg-secondary">MOV</span>
+                                <span class="badge bg-secondary">MKV</span>
+                                <span class="badge bg-secondary">WebM</span>
+                                <span class="badge bg-secondary">FLV</span>
+                                <span class="badge bg-secondary">WMV</span>
+                            </div>
+                            <small class="text-muted mt-2 d-block">
+                                Максимальный размер файла: 500MB<br>
+                                Максимальная длительность: 10 минут
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Результаты анализа
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="videoAnalysisResults" class="text-center text-muted">
+                            <i class="fas fa-info-circle fa-3x mb-3"></i>
+                            <p>Загрузите видео и нажмите "Анализировать" для получения результатов</p>
+                        </div>
+                        
+                        <div id="videoLoadingSpinner" class="text-center d-none">
+                            <div class="spinner-border text-danger" role="status">
+                                <span class="visually-hidden">Анализ видео...</span>
+                            </div>
+                            <p class="mt-2">Анализируем видео с помощью локальных LLM...</p>
+                            <div class="progress mt-3">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%" id="analysisProgress">
+                                </div>
+                            </div>
+                            <small class="text-muted mt-2 d-block" id="progressText">Подготовка к анализу...</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Analysis History -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>
+                            История анализа видео
+                            <button class="btn btn-sm btn-outline-light float-end" id="clearVideoHistoryBtn">
+                                <i class="fas fa-trash me-1"></i>Очистить
+                            </button>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="videoAnalysisHistory">
+                            <p class="text-muted text-center">История анализа видео пуста</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Result Templates -->
+<template id="videoResultTemplate">
+    <div class="video-analysis-result">
+        <!-- Overall Violence Score -->
+        <div class="mb-4">
+            <h6>Общий уровень агрессии:</h6>
+            <div class="progress mb-2" style="height: 25px;">
+                <div class="progress-bar" role="progressbar" style="width: 0%">
+                    <span class="progress-text">0%</span>
+                </div>
+            </div>
+            <div class="row text-center">
+                <div class="col">
+                    <span class="badge fs-6" id="violenceBadge">Безопасно</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Type -->
+        <div class="mb-4" id="eventTypeSection">
+            <h6>Тип события:</h6>
+            <div class="alert alert-light">
+                <i class="fas fa-tag me-2"></i>
+                <span id="eventType">-</span>
+            </div>
+        </div>
+
+        <!-- Participant Analysis -->
+        <div class="mb-4" id="participantSection" style="display: none;">
+            <h6>Анализ участников:</h6>
+            <div class="row text-center">
+                <div class="col-3">
+                    <div class="card bg-light">
+                        <div class="card-body p-2">
+                            <h6 class="mb-1" id="totalPeople">0</h6>
+                            <small class="text-muted">Всего людей</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body p-2">
+                            <h6 class="mb-1" id="aggressors">0</h6>
+                            <small>Агрессоры</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="card bg-warning">
+                        <div class="card-body p-2">
+                            <h6 class="mb-1" id="victims">0</h6>
+                            <small>Жертвы</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body p-2">
+                            <h6 class="mb-1" id="bystanders">0</h6>
+                            <small>Наблюдатели</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="mb-4" id="timelineSection" style="display: none;">
+            <h6>Проблемные моменты:</h6>
+            <div class="video-timeline" id="videoTimeline">
+                <!-- Timeline items will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Detected Behaviors -->
+        <div class="mb-4" id="behaviorsSection" style="display: none;">
+            <h6>Обнаруженное поведение:</h6>
+            <div class="detected-behaviors" id="detectedBehaviors">
+                <!-- Behavior items will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Analysis Details -->
+        <div class="mb-3">
+            <small class="text-muted">
+                <i class="fas fa-cog me-1"></i>
+                Метод анализа: <span id="videoAnalysisMethod">-</span>
+            </small>
+        </div>
+
+        <div class="mb-2">
+            <small class="text-muted">
+                <i class="fas fa-film me-1"></i>
+                Кадров проанализировано: <span id="framesAnalyzed">-</span>
+            </small>
+        </div>
+
+        <div class="mb-2">
+            <small class="text-muted">
+                <i class="fas fa-clock me-1"></i>
+                Время анализа: <span id="videoAnalysisTime">-</span>
+            </small>
+        </div>
+    </div>
+</template>
+
+<template id="timelineItemTemplate">
+    <div class="timeline-item">
+        <div class="severity-indicator"></div>
+        <div class="timeline-time"></div>
+        <div class="timeline-description">
+            <div class="timeline-title"></div>
+            <small class="text-muted timeline-details"></small>
+        </div>
+    </div>
+</template>
+
+<template id="videoHistoryItemTemplate">
+    <div class="video-history-item border-bottom pb-3 mb-3">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="mb-1">
+                    <strong>Файл:</strong> <span class="history-filename"></span>
+                </div>
+                <div class="mb-1">
+                    <strong>Тип события:</strong> <span class="history-event-type"></span>
+                </div>
+                <small class="text-muted history-video-time"></small>
+            </div>
+            <div class="col-md-4 text-end">
+                <span class="badge history-violence-badge"></span>
+                <div class="mt-1">
+                    <small class="text-muted">
+                        Агрессия: <span class="history-violence-score"></span>%
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/video-analysis.js') }}"></script>
+{% endblock %}

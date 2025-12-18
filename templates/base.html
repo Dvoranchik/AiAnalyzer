@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Analyzer - Анализатор токсичности контента</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-shield-alt me-2"></i>
+                AI Analyzer
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-1"></i>Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('text_chat') }}">
+                            <i class="fas fa-comments me-1"></i>Анализ текста
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('video_upload') }}">
+                            <i class="fas fa-video me-1"></i>Анализ видео
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid py-4">
+        {% block content %}
+        <!-- Hero Section -->
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="hero-section text-center mb-5">
+                    <h1 class="display-4 fw-bold text-primary mb-3">
+                        <i class="fas fa-brain me-3"></i>
+                        AI Analyzer
+                    </h1>
+                    <p class="lead text-muted mb-4">
+                        Интеллектуальная система анализа токсичности контента с использованием локальных языковых моделей
+                    </p>
+                    <div class="row g-4 mt-4">
+                        <div class="col-md-6">
+                            <div class="feature-card h-100">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body text-center p-4">
+                                        <div class="feature-icon mb-3">
+                                            <i class="fas fa-comments fa-3x text-success"></i>
+                                        </div>
+                                        <h4 class="card-title">Анализ текста</h4>
+                                        <p class="card-text text-muted">
+                                            Определение токсичности, оскорблений, угроз и дискриминации в текстовых сообщениях
+                                        </p>
+                                        <a href="{{ url_for('text_chat') }}" class="btn btn-success btn-lg">
+                                            <i class="fas fa-arrow-right me-2"></i>Начать анализ
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-card h-100">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-body text-center p-4">
+                                        <div class="feature-icon mb-3">
+                                            <i class="fas fa-video fa-3x text-danger"></i>
+                                        </div>
+                                        <h4 class="card-title">Анализ видео</h4>
+                                        <p class="card-text text-muted">
+                                            Выявление драк, буллинга, агрессивного поведения и насилия в видеоконтенте
+                                        </p>
+                                        <a href="{{ url_for('video_upload') }}" class="btn btn-danger btn-lg">
+                                            <i class="fas fa-upload me-2"></i>Загрузить видео
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-10">
+                <h2 class="text-center mb-5">Возможности системы</h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-robot fa-2x text-primary mb-3"></i>
+                                <h5 class="card-title">Локальные LLM</h5>
+                                <p class="card-text text-muted">
+                                    Использование локальных языковых моделей для обеспечения конфиденциальности
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-language fa-2x text-info mb-3"></i>
+                                <h5 class="card-title">Русский язык</h5>
+                                <p class="card-text text-muted">
+                                    Специализированные модели для анализа контента на русском языке
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-chart-line fa-2x text-warning mb-3"></i>
+                                <h5 class="card-title">Детальная аналитика</h5>
+                                <p class="card-text text-muted">
+                                    Подробные отчеты с оценками по различным категориям токсичности
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology Stack -->
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">Технологический стек</h3>
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-3">
+                                <i class="fab fa-python fa-2x text-primary mb-2"></i>
+                                <p class="mb-0"><strong>Python</strong></p>
+                                <small class="text-muted">Flask, PyTorch</small>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <i class="fas fa-brain fa-2x text-success mb-2"></i>
+                                <p class="mb-0"><strong>AI/ML</strong></p>
+                                <small class="text-muted">Transformers, OpenCV</small>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <i class="fab fa-html5 fa-2x text-danger mb-2"></i>
+                                <p class="mb-0"><strong>Frontend</strong></p>
+                                <small class="text-muted">Bootstrap, JavaScript</small>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <i class="fas fa-server fa-2x text-warning mb-2"></i>
+                                <p class="mb-0"><strong>Backend</strong></p>
+                                <small class="text-muted">REST API, JSON</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-shield-alt me-2"></i>AI Analyzer</h5>
+                    <p class="text-muted">
+                        Система анализа токсичности контента с использованием искусственного интеллекта
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted mb-0">
+                        Создано с помощью Codegen AI
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-code me-1"></i>
+                        Версия 2.0 LLM
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -4,8 +4,29 @@
 Модуль для анализа видео на предмет агрессивного поведения с использованием локальных LLM
 """
 
-import cv2
-import numpy as np
+try:
+    import cv2
+    CV2_AVAILABLE = True
+except ImportError:
+    print("⚠️  OpenCV не установлен. Анализ видео будет недоступен. Используйте: pip install opencv-python")
+    CV2_AVAILABLE = False
+
+try:
+    import numpy as np
+    NUMPY_AVAILABLE = True
+except ImportError:
+    print("⚠️  NumPy не установлен. Используйте: pip install numpy")
+    NUMPY_AVAILABLE = False
+    # Создаем заглушку для numpy
+    class np:
+        @staticmethod
+        def mean(arr):
+            return sum(arr) / len(arr) if arr else 0
+        
+        @staticmethod
+        def sqrt(x):
+            return x ** 0.5
+
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Tuple, Optional
 import os

@@ -4,8 +4,36 @@
 Модуль для анализа токсичности текста
 """
 
-import torch
-import numpy as np
+try:
+    import torch
+    TORCH_AVAILABLE = True
+except ImportError:
+    print("⚠️  PyTorch не установлен. Базовый анализ будет работать без ML моделей.")
+    TORCH_AVAILABLE = False
+
+try:
+    import numpy as np
+    NUMPY_AVAILABLE = True
+except ImportError:
+    print("⚠️  NumPy не установлен. Используйте: pip install numpy")
+    NUMPY_AVAILABLE = False
+    # Создаем заглушку для numpy
+    class np:
+        @staticmethod
+        def mean(arr):
+            return sum(arr) / len(arr) if arr else 0
+        
+        @staticmethod
+        def var(arr):
+            if not arr:
+                return 0
+            mean_val = sum(arr) / len(arr)
+            return sum((x - mean_val) ** 2 for x in arr) / len(arr)
+        
+        @staticmethod
+        def max(arr):
+            return max(arr) if arr else 0
+
 from datetime import datetime
 from typing import Dict, List, Any, Optional
 import re

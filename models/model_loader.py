@@ -22,18 +22,21 @@ try:
     )
     TRANSFORMERS_AVAILABLE = True
 except ImportError:
+    print("⚠️  Transformers не установлен. Используйте: pip install transformers torch")
     TRANSFORMERS_AVAILABLE = False
 
 try:
     import ollama
     OLLAMA_AVAILABLE = True
 except ImportError:
+    print("⚠️  Ollama не установлен. Используйте: pip install ollama")
     OLLAMA_AVAILABLE = False
 
 try:
     from llama_cpp import Llama
     LLAMA_CPP_AVAILABLE = True
 except ImportError:
+    print("⚠️  llama-cpp-python не установлен. Используйте: pip install llama-cpp-python")
     LLAMA_CPP_AVAILABLE = False
 
 class LocalLLMLoader:
